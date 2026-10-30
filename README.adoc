@@ -19,7 +19,8 @@ which has been superseed by the `OutputCaptureExtension` that on the other hand 
 ** `@Share @OutputCapture globalLogs`
 * Captures logs per Test
 ** `@OutputCapture localLogs`
-* Working with Spock Framework 2.0, 2.1, 2.2, 2.3 and 2.4-M2
+* Working with Spock Framework 2.5 on Groovy 5.0
+* Compiled to Java 8 bytecode; the tests run on JDK 17
 
 == Dependency setup
 

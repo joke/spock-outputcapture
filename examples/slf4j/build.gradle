@@ -4,19 +4,15 @@ plugins {
     id 'spock-outputcapture.conventions'
 }
 
-def versions = [
-        'spock20groovy25', 'spock20groovy30',
-        'spock21groovy25', 'spock21groovy30',
-        'spock22groovy25', 'spock22groovy30', 'spock22groovy40',
-        'spock23groovy25', 'spock23groovy30', 'spock23groovy40',
-        'spock24groovy25', 'spock24groovy30', 'spock24groovy40'
-]
+// The conventions plugin compiles for Java 8, which Groovy 5.0.8 cannot be resolved for.
+// This example is not published, so it compiles for Java 17 instead.
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
 
-versions.forEach {
-    sourceSets.create(it) {
-        java.srcDirs += sourceSets.main.java.srcDirs
-        groovy.srcDirs += sourceSets.test.groovy.srcDirs
-    }
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
 }
 
 dependencies {
@@ -24,125 +20,17 @@ dependencies {
     implementation 'org.slf4j:slf4j-api'
 
     testImplementation platform(project(':dependencies'))
-    testImplementation platform('org.apache.groovy:groovy-bom:4.0.20')
-    testImplementation platform('org.spockframework:spock-bom:2.3-groovy-4.0')
+    testImplementation platform('org.apache.groovy:groovy-bom:5.0.8')
+    testImplementation platform('org.spockframework:spock-bom:2.5-groovy-5.0')
     testImplementation project(':spock-outputcapture')
     testImplementation 'org.slf4j:slf4j-simple'
     testImplementation 'org.spockframework:spock-core'
 
-    spock20groovy25Implementation platform(project(':dependencies'))
-    spock20groovy25Implementation platform('org.codehaus.groovy:groovy-bom:2.5.23')
-    spock20groovy25Implementation platform('org.spockframework:spock-bom:2.0-groovy-2.5')
-    spock20groovy25Implementation project(':spock-outputcapture')
-    spock20groovy25Implementation 'org.slf4j:slf4j-simple'
-    spock20groovy25Implementation 'org.spockframework:spock-core'
-
-    spock20groovy30Implementation platform(project(':dependencies'))
-    spock20groovy30Implementation platform('org.codehaus.groovy:groovy-bom:3.0.21')
-    spock20groovy30Implementation platform('org.spockframework:spock-bom:2.0-groovy-3.0')
-    spock20groovy30Implementation project(':spock-outputcapture')
-    spock20groovy30Implementation 'org.slf4j:slf4j-simple'
-    spock20groovy30Implementation 'org.spockframework:spock-core'
-
-    spock21groovy25Implementation platform(project(':dependencies'))
-    spock21groovy25Implementation platform('org.codehaus.groovy:groovy-bom:2.5.23')
-    spock21groovy25Implementation platform('org.spockframework:spock-bom:2.1-groovy-2.5')
-    spock21groovy25Implementation project(':spock-outputcapture')
-    spock21groovy25Implementation 'org.slf4j:slf4j-simple'
-    spock21groovy25Implementation 'org.spockframework:spock-core'
-
-    spock21groovy30Implementation platform(project(':dependencies'))
-    spock21groovy30Implementation platform('org.codehaus.groovy:groovy-bom:3.0.21')
-    spock21groovy30Implementation platform('org.spockframework:spock-bom:2.1-groovy-3.0')
-    spock21groovy30Implementation project(':spock-outputcapture')
-    spock21groovy30Implementation 'org.slf4j:slf4j-simple'
-    spock21groovy30Implementation 'org.spockframework:spock-core'
-
-    spock22groovy25Implementation platform(project(':dependencies'))
-    spock22groovy25Implementation platform('org.codehaus.groovy:groovy-bom:2.5.23')
-    spock22groovy25Implementation platform('org.spockframework:spock-bom:2.2-groovy-2.5')
-    spock22groovy25Implementation project(':spock-outputcapture')
-    spock22groovy25Implementation 'org.slf4j:slf4j-simple'
-    spock22groovy25Implementation 'org.spockframework:spock-core'
-
-    spock22groovy30Implementation platform(project(':dependencies'))
-    spock22groovy30Implementation platform('org.codehaus.groovy:groovy-bom:3.0.21')
-    spock22groovy30Implementation platform('org.spockframework:spock-bom:2.2-groovy-3.0')
-    spock22groovy30Implementation project(':spock-outputcapture')
-    spock22groovy30Implementation 'org.slf4j:slf4j-simple'
-    spock22groovy30Implementation 'org.spockframework:spock-core'
-
-    spock22groovy40Implementation platform(project(':dependencies'))
-    spock22groovy40Implementation platform('org.apache.groovy:groovy-bom:4.0.20')
-    spock22groovy40Implementation platform('org.spockframework:spock-bom:2.2-groovy-4.0')
-    spock22groovy40Implementation project(':spock-outputcapture')
-    spock22groovy40Implementation 'org.slf4j:slf4j-simple'
-    spock22groovy40Implementation 'org.spockframework:spock-core'
-
-    spock23groovy25Implementation platform(project(':dependencies'))
-    spock23groovy25Implementation platform('org.codehaus.groovy:groovy-bom:2.5.23')
-    spock23groovy25Implementation platform('org.spockframework:spock-bom:2.3-groovy-2.5')
-    spock23groovy25Implementation project(':spock-outputcapture')
-    spock23groovy25Implementation 'org.slf4j:slf4j-simple'
-    spock23groovy25Implementation 'org.spockframework:spock-core'
-
-    spock23groovy30Implementation platform(project(':dependencies'))
-    spock23groovy30Implementation platform('org.codehaus.groovy:groovy-bom:3.0.21')
-    spock23groovy30Implementation platform('org.spockframework:spock-bom:2.3-groovy-3.0')
-    spock23groovy30Implementation project(':spock-outputcapture')
-    spock23groovy30Implementation 'org.slf4j:slf4j-simple'
-    spock23groovy30Implementation 'org.spockframework:spock-core'
-
-    spock23groovy40Implementation platform(project(':dependencies'))
-    spock23groovy40Implementation platform('org.apache.groovy:groovy-bom:4.0.20')
-    spock23groovy40Implementation platform('org.spockframework:spock-bom:2.3-groovy-4.0')
-    spock23groovy40Implementation project(':spock-outputcapture')
-    spock23groovy40Implementation 'org.slf4j:slf4j-simple'
-    spock23groovy40Implementation 'org.spockframework:spock-core'
-
-    spock24groovy25Implementation platform(project(':dependencies'))
-    spock24groovy25Implementation platform('org.codehaus.groovy:groovy-bom:2.5.23')
-    spock24groovy25Implementation platform('org.spockframework:spock-bom:2.4-M2-groovy-2.5')
-    spock24groovy25Implementation project(':spock-outputcapture')
-    spock24groovy25Implementation 'org.slf4j:slf4j-simple'
-    spock24groovy25Implementation 'org.spockframework:spock-core'
-
-    spock24groovy30Implementation platform(project(':dependencies'))
-    spock24groovy30Implementation platform('org.codehaus.groovy:groovy-bom:3.0.21')
-    spock24groovy30Implementation platform('org.spockframework:spock-bom:2.4-M2-groovy-3.0')
-    spock24groovy30Implementation project(':spock-outputcapture')
-    spock24groovy30Implementation 'org.slf4j:slf4j-simple'
-    spock24groovy30Implementation 'org.spockframework:spock-core'
-
-    spock24groovy40Implementation platform(project(':dependencies'))
-    spock24groovy40Implementation platform('org.apache.groovy:groovy-bom:4.0.20')
-    spock24groovy40Implementation platform('org.spockframework:spock-bom:2.4-M2-groovy-4.0')
-    spock24groovy40Implementation project(':spock-outputcapture')
-    spock24groovy40Implementation 'org.slf4j:slf4j-simple'
-    spock24groovy40Implementation 'org.spockframework:spock-core'
-}
-
-// Gradle 9 no longer adds the JUnit Platform launcher to the test runtime, so declare it per variant.
-versions.forEach { source ->
-    dependencies.add("${source}RuntimeOnly", 'org.junit.platform:junit-platform-launcher')
-}
-
-versions.forEach { source ->
-    tasks.register("test$source", Test) {
-        group = 'verification'
-
-        testClassesDirs = sourceSets.findByName(source).output.classesDirs
-        classpath = sourceSets.findByName(source).runtimeClasspath
-
-        useJUnitPlatform()
-        tasks.findByName('check').dependsOn it
-    }
-}
-
-test {
-    enabled = false
+    // Gradle 9 no longer adds the JUnit Platform launcher to the test runtime, so declare it explicitly.
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 tasks.withType(Test) {
+    useJUnitPlatform()
     forkEvery 1
 }
