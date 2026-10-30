@@ -25,6 +25,7 @@ dependencies {
     testImplementation project(':spock-outputcapture')
     testImplementation 'org.slf4j:slf4j-simple'
     testImplementation 'org.spockframework:spock-core'
+    testImplementation 'org.junit.platform:junit-platform-testkit'
 
     // Gradle 9 no longer adds the JUnit Platform launcher to the test runtime, so declare it explicitly.
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

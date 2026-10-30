@@ -16,7 +16,7 @@ A review of `OutputCaptureExtension` and `CapturedOutputImpl` found three defect
 <!-- None. -->
 
 ### Modified Capabilities
-<!-- None yet. The output-capture spec changes only if the routing question above is decided in favor of per-thread routing. -->
+- `output-capture`: non-shared fields collect only output written by the thread that runs the feature.
 
 ## Impact
 

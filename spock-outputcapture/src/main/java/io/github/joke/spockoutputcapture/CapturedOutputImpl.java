@@ -13,12 +13,12 @@ public class CapturedOutputImpl implements CapturedOutput {
     private final StringBuffer buffer = new StringBuffer();
 
     @Override
-    public String toString() {
+    public synchronized String toString() {
         return buffer.toString();
     }
 
     @Override
-    public List<String> getLines() {
+    public synchronized List<String> getLines() {
         if (buffer.length() == 0) {
             return emptyList();
         }
@@ -27,7 +27,7 @@ public class CapturedOutputImpl implements CapturedOutput {
     }
 
     @Override
-    public void clear() {
+    public synchronized void clear() {
         buffer.setLength(0);
     }
 

@@ -10,21 +10,27 @@ import org.spockframework.runtime.extension.IMethodInvocation;
 import org.spockframework.runtime.model.FieldInfo;
 import org.spockframework.runtime.model.SpecInfo;
 
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+
+import static java.util.stream.Collectors.toList;
 
 public class OutputCaptureExtension implements IAnnotationDrivenExtension<OutputCapture> {
 
     private final Map<FieldInfo, CapturedOutputImpl> fieldBuffers = new ConcurrentHashMap<>();
 
+    private final ThreadLocal<List<CapturedOutputImpl>> featureBuffers = new ThreadLocal<>();
+
     @Override
     public void visitFieldAnnotation(final OutputCapture annotation, final FieldInfo field) {
         if (!field.getReflection().getType().isAssignableFrom(CapturedOutput.class)) {
             throw new InvalidSpecException(
-                    "Wrong type for field " + field.getName() + "\n" +
-                            "@io.github.joke.spockoutputcapture.OutputCapture can only be placed on fields assignableFrom CapturedOutput." +
-                            "Choose either" +
-                            "@io.github.joke.spockoutputcapture.OutputCapture logs" +
+                    "Wrong type for field " + field.getName() + ".\n" +
+                            "@io.github.joke.spockoutputcapture.OutputCapture can only be placed on fields whose type CapturedOutput can be assigned to.\n" +
+                            "Choose either\n" +
+                            "@io.github.joke.spockoutputcapture.OutputCapture logs\n" +
+                            "or\n" +
                             "@io.github.joke.spockoutputcapture.OutputCapture CapturedOutput logs");
         }
         fieldBuffers.put(field, new CapturedOutputImpl());
@@ -33,17 +39,19 @@ public class OutputCaptureExtension implements IAnnotationDrivenExtension<Output
     @Override
     public void visitSpec(final SpecInfo spec) {
         final StandardStreamsCapturer capturer = new StandardStreamsCapturer();
-        capturer.addStandardStreamsListener(new Listener(fieldBuffers));
+        capturer.addStandardStreamsListener(new Listener(fieldBuffers, featureBuffers));
         spec.addInitializerInterceptor(this::interceptInitializer);
         spec.addSharedInitializerInterceptor(invocation -> interceptSharedInitializer(invocation, capturer));
+        spec.addCleanupInterceptor(this::interceptCleanup);
         spec.addCleanupSpecInterceptor(invocation -> interceptCleanupSpec(invocation, capturer));
     }
 
     protected void interceptInitializer(final IMethodInvocation invocation) throws Throwable {
-        fieldBuffers.keySet().stream()
+        final List<CapturedOutputImpl> buffers = fieldBuffers.keySet().stream()
                 .filter(fieldInfo -> !fieldInfo.isShared())
-                .forEach(fieldInfo -> setNewBufferToField(fieldInfo, (GroovyObject) invocation.getInstance())
-                );
+                .map(fieldInfo -> setNewBufferToField(fieldInfo, (GroovyObject) invocation.getInstance()))
+                .collect(toList());
+        featureBuffers.set(buffers);
         invocation.proceed();
     }
 
@@ -56,16 +64,25 @@ public class OutputCaptureExtension implements IAnnotationDrivenExtension<Output
         invocation.proceed();
     }
 
+    protected void interceptCleanup(final IMethodInvocation invocation) throws Throwable {
+        try {
+            invocation.proceed();
+        } finally {
+            featureBuffers.remove();
+        }
+    }
+
     protected void interceptCleanupSpec(final IMethodInvocation invocation, final StandardStreamsCapturer capturer) throws Throwable {
         capturer.stop();
         invocation.proceed();
     }
 
-    void setNewBufferToField(final FieldInfo fieldInfo, final GroovyObject instance) {
+    CapturedOutputImpl setNewBufferToField(final FieldInfo fieldInfo, final GroovyObject instance) {
         final CapturedOutputImpl buffer = new CapturedOutputImpl();
         fieldBuffers.put(fieldInfo, buffer);
         final String fieldName = fieldInfo.getReflection().getName();
         instance.getMetaClass().setProperty(instance, fieldName, buffer);
+        return buffer;
     }
 
     @RequiredArgsConstructor
@@ -73,16 +90,26 @@ public class OutputCaptureExtension implements IAnnotationDrivenExtension<Output
 
         private final Map<FieldInfo, CapturedOutputImpl> fieldBuffers;
 
+        private final ThreadLocal<List<CapturedOutputImpl>> featureBuffers;
+
         @Override
         public void standardOut(final String message) {
-            fieldBuffers.values()
-                    .forEach(capturedOutput -> capturedOutput.append(message));
+            append(message);
         }
 
         @Override
         public void standardErr(final String message) {
-            fieldBuffers.values()
-                    .forEach(capturedOutput -> capturedOutput.append(message));
+            append(message);
+        }
+
+        private void append(final String message) {
+            fieldBuffers.entrySet().stream()
+                    .filter(entry -> entry.getKey().isShared())
+                    .forEach(entry -> entry.getValue().append(message));
+            final List<CapturedOutputImpl> buffers = featureBuffers.get();
+            if (buffers != null) {
+                buffers.forEach(capturedOutput -> capturedOutput.append(message));
+            }
         }
     }
 }

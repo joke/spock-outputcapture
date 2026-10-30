@@ -36,8 +36,16 @@ Alternative considered: a shorter message without the example declarations. Reje
 
 **Thread safety: one lock for every method.** `append`, `toString`, `getLines`, and `clear` synchronize on the same object. Alternative considered: switch to `StringBuilder` and keep the lock only on writes. Rejected because a read of `StringBuilder` while another thread writes is still a race, so reads need the lock too.
 
+**Per-thread routing for non-shared fields.** The listener currently appends every line to every buffer. The new design routes each line by thread:
+- The initializer interceptor sets a `ThreadLocal` to the non-shared buffers created for the feature instance.
+- A cleanup interceptor added per feature clears the `ThreadLocal`.
+- The listener appends each line to the shared buffers always, and to the non-shared buffers only from the `ThreadLocal` of the writing thread.
+
+Shared fields keep receiving every line, because `@Shared` means the whole specification. Alternative considered: keep the current listener and filter by feature name. Rejected because two features can share a name across specifications, and the thread identifies the writer directly. Verified by task 4.7: in Spock 2.5 the initializer, the feature, and the cleanup block run on the same thread, so the `ThreadLocal` set in the initializer is the one cleared after cleanup.
+
 ## Risks / Trade-offs
 
+- **Output from threads a feature starts is not in its local field.** [Risk] A test that expects worker output in a local field fails after this change. → Mitigation: the spec states the rule, and task 4.6 tests it. Shared fields still contain the output.
 - **Error text is asserted by no test today.** [Risk] A later edit could reintroduce the run-on message. → Mitigation: a test asserts the message names the field and contains both declaration forms.
 - **Locking on every read.** [Risk] Reads from a busy test may wait on writes. → Mitigation: a test log is small, and the lock is held only for the copy, so the cost is negligible.
 
@@ -47,4 +55,4 @@ No migration. The change is a patch-level fix with no API change. Rollback: reve
 
 ## Open Questions
 
-- Per-thread routing for non-shared fields (item 3) needs spec wording agreed before design and tasks are written for it. `@Shared` fields stay global.
+- None for the routing rule: the spec wording is agreed. `@Shared` fields stay global. The interceptor-thread assumption is verified by task 4.7.

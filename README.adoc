@@ -16,7 +16,7 @@ which has been superseed by the `OutputCaptureExtension` that on the other hand 
 * Groovy syntax
 * Captures both `System.out` and `System.err`
 * Captures logs of the entire Spec via
-** `@Share @OutputCapture globalLogs`
+** `@Shared @OutputCapture globalLogs`
 * Captures logs per Test
 ** `@OutputCapture localLogs`
 * Working with Spock Framework 2.5 on Groovy 5.0
@@ -70,6 +70,8 @@ If you need more control over the logs object you can add the type.
 @Shared @OutputCapture CapturedOutput globalLogs
 @OutputCapture CapturedOutput localLogs
 ----
+
+The field type must be `CapturedOutput` or a supertype of it, such as `Object` for an untyped field. Other types, such as `String` or `CapturedOutputImpl`, are rejected when the specification loads.
 
 In most cases you want to perform basic regex matching on the output.
 
