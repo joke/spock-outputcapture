@@ -1,3 +1,2 @@
-# https://github.com/jdx/mise
 [tools]
-java = ['zulu-17.46.19', 'zulu-8.74.0.17']
+java = "liberica-17.0.20.1+1"

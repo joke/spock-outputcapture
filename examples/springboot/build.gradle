@@ -3,6 +3,10 @@ plugins {
     id 'groovy'
 }
 
+repositories {
+    mavenCentral()
+}
+
 def versions = [
         'spock20groovy25', 'spock20groovy30',
         'spock21groovy25', 'spock21groovy30',
@@ -136,6 +140,11 @@ dependencies {
     spock24groovy40Implementation project(':spock-outputcapture')
     spock24groovy40Implementation 'org.spockframework:spock-spring'
     spock24groovy40Implementation 'org.springframework.boot:spring-boot-starter-test'
+}
+
+// Gradle 9 no longer adds the JUnit Platform launcher to the test runtime, so declare it per variant.
+versions.forEach { source ->
+    dependencies.add("${source}RuntimeOnly", 'org.junit.platform:junit-platform-launcher')
 }
 
 versions.forEach { source ->

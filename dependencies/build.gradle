@@ -1,5 +1,6 @@
 plugins {
     id 'java-platform'
+    id 'spock-outputcapture.conventions'
 }
 
 javaPlatform {
@@ -9,5 +10,7 @@ javaPlatform {
 dependencies {
     api platform('org.slf4j:slf4j-bom:2.0.13')
 
-    api 'org.projectlombok:lombok:1.18.32'
+    constraints {
+        api 'org.projectlombok:lombok:1.18.46'
+    }
 }

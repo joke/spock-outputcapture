@@ -1,6 +1,24 @@
+pluginManagement {
+    plugins {
+        id 'io.freefair.lombok' version '9.5.0'
+    }
+}
+
+plugins {
+    id 'com.gradleup.nmcp.settings' version '1.6.2'
+}
+
+nmcpSettings {
+    centralPortal {
+        username = providers.gradleProperty('mavenCentralUsername')
+        password = providers.gradleProperty('mavenCentralPassword')
+        publishingType = 'AUTOMATIC'
+    }
+}
+
 rootProject.name = 'spock-outputcapture'
 
-include 'dependencies'
-include 'spock-outputcapture'
 include 'examples:slf4j'
 include 'examples:springboot'
+include 'dependencies'
+include 'spock-outputcapture'

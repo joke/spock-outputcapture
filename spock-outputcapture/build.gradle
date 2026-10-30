@@ -1,25 +1,21 @@
 plugins {
     id 'java-library'
+    id 'signing'
     id 'maven-publish'
+    id 'io.freefair.lombok'
+    id 'spock-outputcapture.conventions'
 }
 
 dependencies {
-    annotationProcessor platform(project(':dependencies'))
+    annotationProcessor enforcedPlatform(project(path: ':dependencies'))
     annotationProcessor 'org.projectlombok:lombok'
 
-    compileOnly platform(project(':dependencies'))
+    compileOnly enforcedPlatform(project(path: ':dependencies'))
+    compileOnly 'org.projectlombok:lombok'
     compileOnly platform('org.apache.groovy:groovy-bom:4.0.20')
     compileOnly platform('org.spockframework:spock-bom:2.3-groovy-4.0')
-    compileOnly 'org.projectlombok:lombok'
-
     compileOnly 'org.apache.groovy:groovy'
     compileOnly 'org.spockframework:spock-core'
-}
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(8)
-    }
 }
 
 publishing {
