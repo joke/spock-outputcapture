@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<ruleset name="spock-outputcapture"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+
+    <description>
+        The joke-strict ruleset for spock-outputcapture, minus one rule that conflicts with this library. The exclusion
+        is a constraint of the library, not a wish to skip the check, so no code carries a suppression for it.
+    </description>
+
+    <rule ref="rulesets/java/joke-strict.xml">
+        <!-- The library targets Java 8, and the var keyword needs Java 10. -->
+        <exclude name="UseVarForLocalVariables"/>
+    </rule>
+</ruleset>

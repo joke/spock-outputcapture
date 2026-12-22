@@ -16,6 +16,7 @@ dependencies {
     compileOnly platform('org.spockframework:spock-bom:2.5-groovy-4.0')
     compileOnly 'org.apache.groovy:groovy'
     compileOnly 'org.spockframework:spock-core'
+    compileOnly 'org.jetbrains:annotations:26.1.0'
 }
 
 publishing {

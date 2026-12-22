@@ -75,3 +75,58 @@ pluginManager.withPlugin('signing') {
         publishing.publications.configureEach { signing.sign(it) }
     }
 }
+
+// Lint gates, mirroring spock-deepmock and percolate. Only a published Java library gets them: the examples apply
+// no maven-publish, so they stay plain modules without lint.
+pluginManager.withPlugin('maven-publish') {
+    pluginManager.withPlugin('java') {
+        pluginManager.apply 'pmd'
+        pluginManager.apply 'codenarc'
+
+        // The lint rules are published as snapshots only. The content filter keeps every other dependency on Maven
+        // Central.
+        project.repositories.maven {
+            url = 'https://central.sonatype.com/repository/maven-snapshots/'
+            mavenContent { snapshotsOnly() }
+            content { includeGroup 'io.github.joke.lint' }
+        }
+    }
+}
+
+pluginManager.withPlugin('pmd') {
+    pmd {
+        consoleOutput = true
+        rulesMinimumPriority = 5
+        ruleSets = []
+        // The library's ruleset references joke-strict.xml and excludes the rules that conflict with this library.
+        ruleSetFiles = files('config/pmd/library.xml')
+    }
+    dependencies {
+        pmd 'net.sourceforge.pmd:pmd-dist:7.26.0'
+        pmd 'io.github.joke.lint:pmd-rules:1.0.0-20261215.141713-18'
+    }
+}
+
+pluginManager.withPlugin('codenarc') {
+    codenarc {
+        config = resources.text.fromString('''
+            ruleset {
+                ruleset('rulesets/groovy/joke-strict.groovy')
+            }
+        ''')
+        maxPriority1Violations = 0
+        maxPriority2Violations = 0
+        maxPriority3Violations = 0
+    }
+    dependencies {
+        codenarc 'org.codenarc:CodeNarc:4.0.0'
+        codenarc 'io.github.joke.lint:codenarc-rules:1.0.0-20261215.141713-18'
+    }
+    tasks.withType(CodeNarc).configureEach {
+        reports {
+            xml.required = false
+            html.required = true
+            text.required = true
+        }
+    }
+}

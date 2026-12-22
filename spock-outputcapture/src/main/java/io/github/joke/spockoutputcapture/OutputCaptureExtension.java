@@ -2,6 +2,7 @@ package io.github.joke.spockoutputcapture;
 
 import groovy.lang.GroovyObject;
 import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.VisibleForTesting;
 import org.spockframework.runtime.IStandardStreamsListener;
 import org.spockframework.runtime.InvalidSpecException;
 import org.spockframework.runtime.StandardStreamsCapturer;
@@ -46,24 +47,27 @@ public class OutputCaptureExtension implements IAnnotationDrivenExtension<Output
         spec.addCleanupSpecInterceptor(invocation -> interceptCleanupSpec(invocation, capturer));
     }
 
+    @VisibleForTesting
     protected void interceptInitializer(final IMethodInvocation invocation) throws Throwable {
         final List<CapturedOutputImpl> buffers = fieldBuffers.keySet().stream()
                 .filter(fieldInfo -> !fieldInfo.isShared())
-                .map(fieldInfo -> setNewBufferToField(fieldInfo, (GroovyObject) invocation.getInstance()))
+                .map(fieldInfo -> createBufferFor(fieldInfo, (GroovyObject) invocation.getInstance()))
                 .collect(toList());
         featureBuffers.set(buffers);
         invocation.proceed();
     }
 
+    @VisibleForTesting
     protected void interceptSharedInitializer(final IMethodInvocation invocation, final StandardStreamsCapturer capturer) throws Throwable {
         capturer.start();
         fieldBuffers.keySet().stream()
                 .filter(FieldInfo::isShared)
-                .forEach(fieldInfo -> setNewBufferToField(fieldInfo, (GroovyObject) invocation.getInstance())
+                .forEach(fieldInfo -> createBufferFor(fieldInfo, (GroovyObject) invocation.getInstance())
         );
         invocation.proceed();
     }
 
+    @VisibleForTesting
     protected void interceptCleanup(final IMethodInvocation invocation) throws Throwable {
         try {
             invocation.proceed();
@@ -72,12 +76,14 @@ public class OutputCaptureExtension implements IAnnotationDrivenExtension<Output
         }
     }
 
+    @VisibleForTesting
     protected void interceptCleanupSpec(final IMethodInvocation invocation, final StandardStreamsCapturer capturer) throws Throwable {
         capturer.stop();
         invocation.proceed();
     }
 
-    CapturedOutputImpl setNewBufferToField(final FieldInfo fieldInfo, final GroovyObject instance) {
+    @VisibleForTesting
+    CapturedOutputImpl createBufferFor(final FieldInfo fieldInfo, final GroovyObject instance) {
         final CapturedOutputImpl buffer = new CapturedOutputImpl();
         fieldBuffers.put(fieldInfo, buffer);
         final String fieldName = fieldInfo.getReflection().getName();
@@ -102,7 +108,8 @@ public class OutputCaptureExtension implements IAnnotationDrivenExtension<Output
             append(message);
         }
 
-        private void append(final String message) {
+        @VisibleForTesting
+        void append(final String message) {
             fieldBuffers.entrySet().stream()
                     .filter(entry -> entry.getKey().isShared())
                     .forEach(entry -> entry.getValue().append(message));
