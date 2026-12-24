@@ -10,4 +10,4 @@ permissions:
 
 jobs:
   prek:
-    uses: joke/workflows/.github/workflows/prek.yml@v1.2.2
+    uses: joke/workflows/.github/workflows/prek.yml@v1.3.0
